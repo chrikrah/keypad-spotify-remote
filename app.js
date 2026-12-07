@@ -212,6 +212,7 @@ function followMac() {
     if (now.seal) { openSeal(now.seal); return; }
     if (now.heart) { learnHeart(now.heart); return; }
     if (now.merged) { showMerged(now.merged, now.at); return; }
+    if (now.moved) { showMoved(now.moved, now.at); return; }
     if (!now.station) {
       if (external?.kind === "radio") { external = null; mark(); refresh(); }
       return;
@@ -310,14 +311,28 @@ function learnHeart({ uri, playlist, name }) {
 const MERGED_MS = 30000;
 let mergedTimer = null;
 
-// The topic replays 12 hours to a freshly cast page, so only a merge from the last minute plays
+// The topic replays 12 hours to a freshly cast page, so only an event from the last minute plays
+const fresh = at => Date.now() / 1000 - at < 60;
+
 function showMerged({ repo, number, title }, at) {
-  if (!repo || !Number.isInteger(number) || !(Date.now() / 1000 - at < 60)) return;
+  if (!repo || !Number.isInteger(number) || !fresh(at)) return;
+  playOverlay("Merged", "Pull request merged", title, `${repo} · #${number}`);
+}
+
+// A number on the keypad rose (stars, KDP orders, public merged PRs): the same overlay, other words
+function showMoved({ label, title, sub }, at) {
+  if (!label || !title || !fresh(at)) return;
+  playOverlay(label, label, title, sub);
+}
+
+function playOverlay(label, aria, title, sub) {
   const box = $("merged");
+  box.setAttribute("aria-label", aria);
+  $("merged-label").textContent = label;
   // an identifier like log_to_db() breaks only after "." or "_" or before "(", never inside a word
   $("merged-title").replaceChildren(...(title || "").split(/(?<=[._])|(?=\()/)
     .flatMap((part, i) => (i ? [document.createElement("wbr"), part] : [part])));
-  $("merged-repo").textContent = `${repo} · #${number}`;
+  $("merged-repo").textContent = sub || "";
   box.classList.remove("play");
   box.hidden = false;
   void box.offsetWidth; // restart the animation for a second merge

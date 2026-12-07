@@ -19,6 +19,10 @@ adds the playing song to this year's "Chris Favorites YYYY" and then disappears;
 does the same on the Mac and tells the page, so the heart disappears there too.
 The listening totals at the top come from the Mac too, because the Spotify Web API has none.
 
+A number on the desk keypad that rises (the stars of a repo, KDP orders, public merged PRs) plays the same
+overlay as a merged PR: the Mac posts `{"moved": {"label", "title", "sub"}, "at"}` to the second topic
+and the page shows it for 30 s with a Dismiss button.
+
 Station logos in `stations/` belong to their broadcasters and are shown only to identify the station.
 
 Served by GitHub Pages: https://chrikrah.github.io/keypad-spotify-remote/
